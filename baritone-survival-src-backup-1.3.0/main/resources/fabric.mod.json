@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "baritone_survival",
+	"version": "${version}",
+	"name": "Baritone Survival",
+	"description": "Baritone addon: fights hostile mobs, eats automatically and restocks food/tools from a home chest so the bot can run unattended.",
+	"authors": ["upset"],
+	"license": "LGPL-3.0",
+	"icon": "assets/baritone_survival/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["baritonesurvival.BaritoneSurvival"]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*",
+		"baritone": "*"
+	}
+}
