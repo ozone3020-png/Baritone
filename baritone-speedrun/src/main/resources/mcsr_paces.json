@@ -1,0 +1,184 @@
+{
+ "source": "MCSR Ranked API, ranked matches (type 2), winner's timeline, per rank band",
+ "rank": "gold",
+ "elo": [
+  900,
+  1199
+ ],
+ "matches": 150,
+ "scanned": 1124,
+ "fetched": "2026-12-09",
+ "samples": {
+  "stone_tools": 149,
+  "iron": 149,
+  "bucket": 121,
+  "nether_enter": 150,
+  "bastion": 149,
+  "fortress": 150,
+  "first_rod": 150,
+  "overworld_return": 150,
+  "stronghold": 150,
+  "end_enter": 150,
+  "dragon": 150,
+  "credits": 150
+ },
+ "paces": {
+  "mcsr_gold": {
+   "stone_tools": 48,
+   "iron": 30,
+   "bucket": 155,
+   "nether_enter": 173,
+   "bastion": 228,
+   "fortress": 494,
+   "first_rod": 537,
+   "overworld_return": 631,
+   "stronghold": 817,
+   "end_enter": 914,
+   "dragon": 1039,
+   "credits": 1049
+  },
+  "mcsr_gold_fast": {
+   "stone_tools": 32,
+   "iron": 23,
+   "bucket": 134,
+   "nether_enter": 148,
+   "bastion": 188,
+   "fortress": 395,
+   "first_rod": 457,
+   "overworld_return": 553,
+   "stronghold": 698,
+   "end_enter": 784,
+   "dragon": 870,
+   "credits": 880
+  },
+  "mcsr_emerald": {
+   "stone_tools": 62,
+   "iron": 29,
+   "bucket": 127,
+   "nether_enter": 137,
+   "bastion": 177,
+   "fortress": 389,
+   "first_rod": 422,
+   "overworld_return": 504,
+   "stronghold": 646,
+   "end_enter": 703,
+   "dragon": 817,
+   "credits": 827
+  },
+  "mcsr_emerald_fast": {
+   "stone_tools": 34,
+   "iron": 22,
+   "bucket": 109,
+   "nether_enter": 112,
+   "bastion": 146,
+   "fortress": 342,
+   "first_rod": 369,
+   "overworld_return": 448,
+   "stronghold": 578,
+   "end_enter": 629,
+   "dragon": 716,
+   "credits": 726
+  },
+  "mcsr_diamond": {
+   "stone_tools": 60,
+   "iron": 26,
+   "bucket": 116,
+   "nether_enter": 130,
+   "bastion": 164,
+   "fortress": 348,
+   "first_rod": 381,
+   "overworld_return": 445,
+   "stronghold": 561,
+   "end_enter": 604,
+   "dragon": 672,
+   "credits": 683
+  },
+  "mcsr_diamond_fast": {
+   "stone_tools": 30,
+   "iron": 17,
+   "bucket": 97,
+   "nether_enter": 103,
+   "bastion": 137,
+   "fortress": 303,
+   "first_rod": 330,
+   "overworld_return": 395,
+   "stronghold": 511,
+   "end_enter": 545,
+   "dragon": 606,
+   "credits": 616
+  },
+  "mcsr_netherite": {
+   "stone_tools": 54,
+   "iron": 23,
+   "bucket": 100,
+   "nether_enter": 113,
+   "bastion": 145,
+   "fortress": 292,
+   "first_rod": 321,
+   "overworld_return": 379,
+   "stronghold": 480,
+   "end_enter": 517,
+   "dragon": 570,
+   "credits": 580
+  },
+  "mcsr_netherite_fast": {
+   "stone_tools": 29,
+   "iron": 18,
+   "bucket": 86,
+   "nether_enter": 91,
+   "bastion": 120,
+   "fortress": 259,
+   "first_rod": 284,
+   "overworld_return": 343,
+   "stronghold": 443,
+   "end_enter": 478,
+   "dragon": 534,
+   "credits": 544
+  },
+  "guide_26_3": {
+   "nether_enter": 180,
+   "pearls": 540,
+   "rods": 660,
+   "end_enter": 840,
+   "dragon": 960
+  },
+  "guide_26_3_limit": {
+   "nether_enter": 360,
+   "pearls": 780,
+   "rods": 900
+  }
+ },
+ "ranks": {
+  "emerald": {
+   "elo": [
+    1200,
+    1499
+   ],
+   "matches": 120
+  },
+  "diamond": {
+   "elo": [
+    1500,
+    1999
+   ],
+   "matches": 120
+  },
+  "netherite": {
+   "elo": [
+    2000,
+    9999
+   ],
+   "matches": 120
+  },
+  "gold": {
+   "elo": [
+    900,
+    1199
+   ],
+   "matches": 150
+  }
+ },
+ "notes": {
+  "guide_26_3": "Speedrun_Bot_26.3_Guide.md section 2 time budgets (targets and hard limits). 26.3 has no ranked meta; MCSR Ranked paces are 1.16.1 skill levels."
+ }
+}

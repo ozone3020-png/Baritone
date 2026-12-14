@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "baritone_speedrun",
+	"version": "${version}",
+	"name": "Baritone Speedrun",
+	"description": "Baritone addon that plays Any% from a fresh world to the dragon kill, tuned with speedrunner routing and movement, and logs every attempt with splits compared against speedrunner reference paces.",
+	"authors": ["upset"],
+	"license": "LGPL-3.0",
+	"icon": "assets/baritone_speedrun/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["baritonespeedrun.BaritoneSpeedrun"]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*",
+		"baritone": "*"
+	}
+}
