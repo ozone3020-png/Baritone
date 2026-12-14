@@ -38,3 +38,14 @@ Google's `gemini-api` CLI is installed and authenticated via the OS keychain. Us
 - Check flags with `gemini-api --help` or `gemini-api <subcommand> --help` (do NOT dump `--usage` (~45–49 KB) or `--schema` (~92–102 KB) directly into context; redirect to a file or filter with `jq` if needed).
 - `analyze` defaults to `gemini-4-hydrogen`; pass `-m gemini-4-hydrogen` on `generate` when using a Free Tier key (omit `-m` if billing is enabled).
 - Prefer `--agent-mode` or `--no-interactive` in shell calls, pass `--stream=false -o json` when parsing JSON from `generate`, and preview unfamiliar requests with `--dry-run -o json`.
+
+## State-Machine & Sandbox Rules
+- **One subsystem per batch:** Never bundle Brute defense, gold mining, and bartering edits in the same test.
+- **Sandbox first:** Verify new mechanics (boat/lava placement, pit aggro) in a 1-worker sandbox kit before running 4-seed Bastion batches.
+- **Invariants:**
+  1. Stage time budgets always run before combat, evasion, or pillaring returns.
+  2. Every new flag/timer must be reset on both stage entry and abort/fallback.
+  3. Never mark `lootDone` or `harvestDone` in the first 5 seconds of a stage before chunks load.
+  4. Always log rejection reasons (like `logGoldRejects`) whenever a scan returns 0 candidates.
+  5. Never melee-kill regular (non-Brute) Piglins while wearing gold armor.
+- Bastion design lives in `baritone-speedrun/docs/BASTION_SPEC.md`.

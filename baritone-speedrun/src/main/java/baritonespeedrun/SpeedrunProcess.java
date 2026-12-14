@@ -265,6 +265,9 @@ final class SpeedrunProcess implements IBaritoneProcess {
 		stallExemptSince = -1;
 		brutePlanTries = 0;
 		brutePlanSince = -1;
+		brutePlanFails = 0;
+		boatWatchIgt = -1;
+		boatGaveUp = false;
 		lavaPlacedAt = null;
 		boatedBrutes.clear();
 		lootDoneIgt = -1;
@@ -3955,7 +3958,10 @@ final class SpeedrunProcess implements IBaritoneProcess {
 	}
 
 	// ---- Brute neutralisation: boat under its feet (it boards and is stuck), else a lava bucket at its feet
-	private int brutePlanTries;
+	private int brutePlanTries, brutePlanFails;
+	/** igt when a boat spawned and we wait for the Brute to board it (-1 = not waiting); boatGaveUp = boat did not work, use lava. */
+	private long boatWatchIgt = -1;
+	private boolean boatGaveUp;
 	private long brutePlanSince = -1, brutePlanAimIgt = -100, brutePlanUseIgt = -100, lavaPlacedIgt = -1;
 	private BlockPos lavaPlacedAt;
 	private int lavaScoopTries;
@@ -3965,8 +3971,8 @@ final class SpeedrunProcess implements IBaritoneProcess {
 		return Inv.count(p.getInventory(), s -> s.is(net.minecraft.tags.ItemTags.BOATS)) > 0;
 	}
 
-	/** Boat only for now: a lava hole is safe to pour but the Brute just walks around it (sandbox). */
-	private static final boolean LAVA_PLAN_ENABLED = false;
+	/** Lava fallback: poured on the floor just ahead of the Brute when there is no boat or it did not board within 2 s. */
+	private static final boolean LAVA_PLAN_ENABLED = true;
 
 	private boolean haveLava(LocalPlayer p) {
 		return LAVA_PLAN_ENABLED && Inv.count(p.getInventory(), Items.LAVA_BUCKET) > 0;
@@ -3974,14 +3980,26 @@ final class SpeedrunProcess implements IBaritoneProcess {
 
 	/** Null = no plan (no tool, out of tries, no line of sight, or it never came into range): the evasion code runs instead. */
 	private PathingCommand brutePlan(LocalPlayer p, Entity brute) {
-		if (brute.isPassenger() || stage != Stage.BASTION) return null;
-		boolean boat = haveBoat(p), lava = haveLava(p);
+		if (stage != Stage.BASTION) return null;
+		if (boatWatchIgt >= 0) { // a boat spawned: did the Brute board it within 2 s?
+			if (brute.isPassenger()) {
+				log.note(igt, "brute plan: Brute boarded the boat after " + (igt - boatWatchIgt) + " ticks");
+				boatWatchIgt = -1;
+			} else if (igt - boatWatchIgt >= 40) {
+				log.note(igt, String.format("brute plan: Brute did not board within 2 s (%.1f away), falling back to lava", brute.distanceTo(p)));
+				boatWatchIgt = -1;
+				boatGaveUp = true;
+			}
+		}
+		if (brute.isPassenger()) return null;
+		boolean boat = haveBoat(p) && !boatGaveUp, lava = haveLava(p);
 		// Verify the last placement a few ticks after it (boat entity spawned / lava block there) and say what happened.
 		if (planCheckIgt >= 0 && igt - planCheckIgt >= 4) {
 			planCheckIgt = -1;
 			if (planWasBoat) {
 				Optional<Entity> b = ctx.entitiesStream().filter(e -> BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath().endsWith("boat")
 						&& e.position().distanceTo(planHit) < 3).findFirst();
+				if (b.isPresent() && !brute.isPassenger()) boatWatchIgt = igt;
 				log.note(igt, b.isPresent() ? String.format("brute plan: boat entity spawned at %.1f,%.1f,%.1f, brute %.1f blocks from it, riding %b", b.get().getX(), b.get().getY(), b.get().getZ(),
 						brute.distanceTo(b.get()), brute.isPassenger()) : "brute plan: FAILED, no boat entity near " + planHit + " (useItemOn returned " + planResult + ")");
 			} else {
@@ -3989,21 +4007,23 @@ final class SpeedrunProcess implements IBaritoneProcess {
 				log.note(igt, lv ? "brute plan: lava block confirmed at " + World.pos(planFloor.above()) : "brute plan: FAILED, no lava at " + World.pos(planFloor.above()) + " (useItemOn returned " + planResult + ")");
 			}
 		}
-		if (igt < brutePlanRetreatUntil) { // step back 3-4 blocks from the thing we placed, away from the brute
-			status = "stepping back from the brute plan";
-			return new PathingCommand(new GoalRunAway(4, brute.blockPosition()), PathingCommandType.REVALIDATE_GOAL_AND_PATH);
+		if (boatWatchIgt >= 0 || igt < brutePlanRetreatUntil) { // keep moving away so the brute has to run through the boat to reach us
+			status = "retreating from the brute plan";
+			return new PathingCommand(new GoalRunAway(boatWatchIgt >= 0 ? 6 : 4, brute.blockPosition()), PathingCommandType.REVALIDATE_GOAL_AND_PATH);
 		}
 		if (!(boat || lava) || brutePlanTries >= 4 || !world.canSeeEntity(brute)) return null;
 		double d = brute.distanceTo(p);
 		if (d > 8.5) return null;
 		boolean useBoat = boat && brutePlanTries < 2;
 		if (!useBoat && !lava) return null;
-		if (!useBoat) return lavaHolePlan(p, brute, d);
-		// The floor block 2-3 blocks ahead of us towards the brute (never inside its hitbox): the boat goes in its path.
+		if (useBoat && d > 7.0) return null; // boat goes down as soon as the brute is within 7 so it is on the floor before melee range
+		// Boat: 2.5-3.5 ahead of us on the line to the Brute (its hitbox must not overlap the boat's 1.375 box, or the use fails).
+		// Lava: 3.5-4.5 ahead so the flow has room before it reaches us (poured at 2-3 ahead it ran to the bot and killed it).
 		Vec3 dir = brute.position().subtract(p.position()).multiply(1, 0, 1);
 		if (dir.lengthSqr() < 0.01) return null;
 		dir = dir.normalize();
-		double ahead = Math.max(2.0, Math.min(3.0, d - 2.0));
+		double ahead = useBoat ? Math.max(2.5, Math.min(3.5, d - 3.0)) : Math.max(3.5, Math.min(4.5, d - 1.0));
+		if (useBoat && d < 3.7 || !useBoat && d < 4.5) return null; // brute too close for a clean placement: evasion / box-in instead
 		BlockPos floor = null;
 		BlockPos col = BlockPos.containing(p.getX() + dir.x * ahead, p.getY(), p.getZ() + dir.z * ahead);
 		for (int y = p.getBlockY(); y >= p.getBlockY() - 3 && floor == null; y--) {
@@ -4038,6 +4058,21 @@ final class SpeedrunProcess implements IBaritoneProcess {
 			var r = ctx.minecraft().gameMode.useItem(p, InteractionHand.MAIN_HAND);
 			log.note(igt, String.format("brute plan: held %s, yaw %.1f pitch %.1f, aim %s, eye %s, useItem -> %s",
 					BuiltInRegistries.ITEM.getKey(p.getMainHandItem().getItem()).getPath(), p.getYRot(), p.getXRot(), hit, p.getEyePosition(), r));
+			if (!(r instanceof net.minecraft.world.InteractionResult.Success)) {
+				// Rejected (boat box overlaps a block/entity, ray missed): not a real try. Retry in 10 ticks from a fresh spot; 3 in a row -> next tool.
+				brutePlanFails++;
+				brutePlanUseIgt = igt - 15;
+				String near = ctx.entitiesStream().filter(e -> e != p && e.position().distanceTo(hit) < 2.0)
+						.map(e -> BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath() + String.format("@%.1f", e.position().distanceTo(hit))).collect(java.util.stream.Collectors.joining(","));
+				log.note(igt, String.format("brute plan: %s rejected (%s) at floor %s, %.1f ahead, brute %.1f away, entities within 2 of the aim: [%s] (fail %d/3)",
+						useBoat ? "boat" : "lava bucket", r, World.pos(floor), ahead, d, near, brutePlanFails));
+				if (brutePlanFails >= 3) {
+					brutePlanFails = 0;
+					if (useBoat) boatGaveUp = true; else brutePlanTries = 4;
+				}
+				return Crafter.pause();
+			}
+			brutePlanFails = 0;
 			p.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
 			brutePlanUseIgt = igt;
 			brutePlanTries++;
@@ -4169,11 +4204,11 @@ final class SpeedrunProcess implements IBaritoneProcess {
 
 	/** Why a gold block is not mined (null = fine): lets the log say what rejects the blocks instead of guessing. */
 	private String goldBlockReason(BlockPos b, int minY, boolean strict) {
-		if (b.getY() < minY) return "below the type's descent limit";
 		if (ctx.entitiesStream().anyMatch(e -> e instanceof net.minecraft.world.entity.monster.piglin.PiglinBrute pb && pb.isAlive() && !pb.isPassenger()
 				&& pb.blockPosition().distSqr(b) < 100)) return "a Brute within 10"; // a Brute guards this block
-		// Tight depth cap: never dig towards the lava sea (a run died at y 27 harvesting), and no gold next to lava/fire.
-		if (bastionType != null && b.getY() < bastionEntryY - Math.min(4, bastionType.maxDescend)) return "more than 4 below the entry height";
+		// Absolute floor above the lava sea (a run died at y 27 harvesting); TREASURE also stays out of the magma-cube room below it.
+		if (b.getY() < 34) return "below y 34 (lava sea)";
+		if (bastionType == BastionType.TREASURE && b.getY() < bastionEntryY - 6) return "TREASURE more than 6 below the entry height";
 		if (lavaAround(b, 2)) return "lava / fire within 2";
 		if (!strict || bastionType == null) return null;
 		boolean ok = switch (bastionType) {

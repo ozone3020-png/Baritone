@@ -36,8 +36,10 @@ Source of truth for how `baritone-speedrun` should play. `docs/CURRICULUM.md` sa
 
 ### C4: Nether 26.3 [spec]
 - Avoid bastion quadrants on the 432x432 Nether region grid: shift +/-432 blocks on X/Z if blackstone bastion structures appear.
-- Farm 12-14 pearls from Warped Forest endermen from a 2-high, 2-deep alcove or a 3-block pillar. Do not rely on piglin bartering in 26.3 (2.13% pearl rate, about 15.6 gold per pearl) and never enter Brute interiors.
+- Primary C4 strategy is `BASTION_SPEC.md`: Bastion chests + gold-block mining + piglin bartering for pearls, obsidian, fire resistance and string.
+- Fallback (`PEARLS`): farm any remaining pearls from Warped Forest endermen from a 2-high, 2-deep alcove or a 3-block pillar. Bartering is slow in 26.3 (2.13% pearl rate, about 15.6 gold per pearl), so budget gold accordingly.
 - Open blaze spawners: 3-high netherrack roof plus a 2-block blast wall.
+- Bastion looting, gold, Brute and barter design: see `BASTION_SPEC.md`.
 
 ### C5: stronghold and dragon [spec]
 - Throw eye #1, read the `EyeOfEnder` velocity `(dx1, dz1)` from the entity stream after 3 ticks, strafe about 22 blocks perpendicular, throw eye #2, solve the exact 2D ray intersection `(targetX, targetZ)`.
